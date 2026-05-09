@@ -1,36 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+## ShoppingList
 
-## Getting Started
+Next.js a Supabase projekt pre mobile-first nakupny zoznam.
 
-First, run the development server:
+## Lokalny start
+
+Najprv dopln `NEXT_PUBLIC_SUPABASE_URL` a `NEXT_PUBLIC_SUPABASE_ANON_KEY` do `.env.local`, potom spusti:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Databaza
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+SQL subory pre Fazu 2 su v `supabase/sql`:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `001_initial_schema.sql`
+- `002_seed_reference_data.sql`
 
-## Learn More
+Odporucane poradie v Supabase SQL Editor:
 
-To learn more about Next.js, take a look at the following resources:
+1. spustit `001_initial_schema.sql`
+2. spustit `002_seed_reference_data.sql`
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Schema obsahuje tabulky:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `app_users`
+- `item_categories`
+- `item_units`
+- `shopping_items`
 
-## Deploy on Vercel
+Skript nastavuje aj:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- foreign keys
+- indexy
+- `updated_at` trigger
+- row-level security politiky pre vlastne polozky a verejne citanie ciselnikov
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Repository Vrstva
+
+Typed helper funkcie su v `lib/repositories`:
+
+- `app-users-repository.ts`
+- `item-categories-repository.ts`
+- `item-units-repository.ts`
+- `shopping-items-repository.ts`
+
+Supabase typy su v `lib/supabase/database.types.ts`.
