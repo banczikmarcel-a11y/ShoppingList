@@ -1,9 +1,10 @@
 import { Bell, ShieldCheck, Smartphone } from "lucide-react";
 import Link from "next/link";
 
-import { isCurrentUserAdmin, requireAuth } from "@/lib/auth/guards";
+import { getCurrentAppUser } from "@/lib/auth/guards";
 import { LogoutButton } from "@/components/auth/logout-button";
 import { AppShell } from "@/components/layout/app-shell";
+import { EmailNotificationsToggle } from "@/components/settings/email-notifications-toggle";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -14,11 +15,11 @@ import {
 } from "@/components/ui/card";
 
 export default async function SettingsPage() {
-  const session = await requireAuth();
-  const isAdmin = await isCurrentUserAdmin();
+  const { session, appUser } = await getCurrentAppUser();
+  const isAdmin = appUser.is_admin;
 
   return (
-    <AppShell>
+    <AppShell currentUser={session.user}>
       <section className="grid gap-4 lg:grid-cols-[1.05fr_0.95fr]">
         <Card className="border-0 bg-[linear-gradient(135deg,rgba(17,24,39,0.96),rgba(42,102,79,0.96))] text-white shadow-[0_24px_80px_rgba(17,24,39,0.28)]">
           <CardHeader className="gap-4">
@@ -62,6 +63,7 @@ export default async function SettingsPage() {
                 {session.user.displayName ?? session.user.email}
               </p>
             </div>
+            <EmailNotificationsToggle initialValue={appUser.notify_by_email} />
             {isAdmin ? (
               <Link href="/admin" className="w-full sm:w-auto">
                 <Button className="w-full sm:w-auto">Otvorit admin cast</Button>

@@ -16,6 +16,7 @@ export type Database = {
           display_name: string | null;
           is_active: boolean;
           is_admin: boolean;
+          notify_by_email: boolean;
           created_at: string;
           updated_at: string;
         };
@@ -25,6 +26,7 @@ export type Database = {
           display_name?: string | null;
           is_active?: boolean;
           is_admin?: boolean;
+          notify_by_email?: boolean;
           created_at?: string;
           updated_at?: string;
         };
@@ -34,6 +36,7 @@ export type Database = {
           display_name?: string | null;
           is_active?: boolean;
           is_admin?: boolean;
+          notify_by_email?: boolean;
           created_at?: string;
           updated_at?: string;
         };

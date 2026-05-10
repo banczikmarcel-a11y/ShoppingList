@@ -71,7 +71,7 @@ const shoppingItemsSelect = `
     slug,
     name
   ),
-  author:app_users (
+  author:app_users!shopping_items_app_user_id_fkey (
     id,
     email,
     display_name

@@ -1,5 +1,5 @@
-const placeholderUrl = "https://your-project-ref.supabase.co";
-const placeholderKey = "your-anon-key";
+export const SUPABASE_PLACEHOLDER_URL = "https://your-project-ref.supabase.co";
+export const SUPABASE_PLACEHOLDER_ANON_KEY = "your-anon-key";
 
 export function getSupabasePublicEnv() {
   return {
@@ -14,8 +14,8 @@ export function isSupabaseConfigured() {
   return Boolean(
     url &&
       anonKey &&
-      url !== placeholderUrl &&
-      anonKey !== placeholderKey,
+      url !== SUPABASE_PLACEHOLDER_URL &&
+      anonKey !== SUPABASE_PLACEHOLDER_ANON_KEY,
   );
 }
 

@@ -2,10 +2,12 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { ChevronsUpDown } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { QuickAddDialog } from "@/components/shopping/quick-add-dialog";
 
 type Option = {
   id: string;
@@ -16,9 +18,18 @@ type Option = {
 type QuickAddFormProps = {
   categories: Option[];
   units: Option[];
+  itemSuggestions: Array<{
+    name: string;
+    categoryId: string;
+    unitId: string;
+  }>;
 };
 
-export function QuickAddForm({ categories, units }: QuickAddFormProps) {
+export function QuickAddForm({
+  categories,
+  units,
+  itemSuggestions,
+}: QuickAddFormProps) {
   const router = useRouter();
   const [name, setName] = useState("");
   const [quantity, setQuantity] = useState("1");
@@ -28,6 +39,25 @@ export function QuickAddForm({ categories, units }: QuickAddFormProps) {
   const [successMessage, setSuccessMessage] = useState("");
   const [isPending, setIsPending] = useState(false);
   const isReady = categories.length > 0 && units.length > 0;
+  const sortedCategories = [...categories].sort((left, right) =>
+    left.name.localeCompare(right.name, "sk"),
+  );
+  const sortedUnits = [...units].sort((left, right) =>
+    left.name.localeCompare(right.name, "sk"),
+  );
+
+  function applySuggestion(selectedName: string) {
+    setName(selectedName);
+
+    const matchedSuggestion = itemSuggestions.find(
+      (item) => item.name.toLowerCase() === selectedName.trim().toLowerCase(),
+    );
+
+    if (matchedSuggestion) {
+      setCategoryId(matchedSuggestion.categoryId);
+      setUnitId(matchedSuggestion.unitId);
+    }
+  }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -100,58 +130,78 @@ export function QuickAddForm({ categories, units }: QuickAddFormProps) {
 
   return (
     <form className="space-y-3" onSubmit={handleSubmit}>
-      <div className="flex gap-2">
-        <Input
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          placeholder="Nazov polozky"
-          className="h-12 rounded-2xl"
-          maxLength={120}
-          disabled={!isReady || isPending}
-        />
+      <div className="grid gap-2 xl:grid-cols-[minmax(0,2fr)_minmax(0,1.1fr)_minmax(0,1fr)_5.5rem_auto]">
+        <div className="space-y-1">
+          <div className="relative">
+            <Input
+              value={name}
+              onChange={(event) => applySuggestion(event.target.value)}
+              list="shopping-item-suggestions"
+              placeholder="Vyber položku"
+              className="h-12 rounded-2xl border-emerald-200 bg-emerald-50/70 pr-12 font-medium shadow-sm transition focus-visible:border-emerald-400 focus-visible:ring-emerald-200"
+              maxLength={120}
+              disabled={!isReady || isPending}
+            />
+            <ChevronsUpDown className="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 text-emerald-700/80" />
+          </div>
+          <datalist id="shopping-item-suggestions">
+            {itemSuggestions.map((item) => (
+              <option key={item.name} value={item.name} />
+            ))}
+          </datalist>
+          <QuickAddDialog
+            categories={categories}
+            units={units}
+            onApply={({ name: nextName, categoryId: nextCategoryId, unitId: nextUnitId }) => {
+              setName(nextName);
+              setCategoryId(nextCategoryId);
+              setUnitId(nextUnitId);
+            }}
+          />
+        </div>
         <Input
           value={quantity}
           onChange={(event) => setQuantity(event.target.value)}
           inputMode="decimal"
           placeholder="1"
-          className="h-12 w-20 rounded-2xl text-center"
+          className="h-12 rounded-2xl text-center"
           aria-label="Mnozstvo"
           disabled={!isReady || isPending}
         />
-      </div>
-
-      <div className="grid gap-2 sm:grid-cols-2">
-        <label className="space-y-2 text-sm">
-          <span className="font-medium">Kategoria</span>
-          <select
-            value={categoryId}
-            onChange={(event) => setCategoryId(event.target.value)}
-            className="h-12 w-full rounded-2xl border border-input bg-background px-4 text-sm outline-none"
-            disabled={!isReady || isPending}
-          >
-            {categories.map((category) => (
-              <option key={category.id} value={category.id}>
-                {category.name}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <label className="space-y-2 text-sm">
-          <span className="font-medium">Jednotka</span>
-          <select
-            value={unitId}
-            onChange={(event) => setUnitId(event.target.value)}
-            className="h-12 w-full rounded-2xl border border-input bg-background px-4 text-sm outline-none"
-            disabled={!isReady || isPending}
-          >
-            {units.map((unit) => (
-              <option key={unit.id} value={unit.id}>
-                {unit.name}
-              </option>
-            ))}
-          </select>
-        </label>
+        <select
+          value={categoryId}
+          onChange={(event) => setCategoryId(event.target.value)}
+          className="h-12 w-full rounded-2xl border border-input bg-background px-4 text-sm outline-none"
+          disabled={!isReady || isPending}
+          aria-label="Kategoria"
+        >
+          {sortedCategories.map((category) => (
+            <option key={category.id} value={category.id}>
+              {category.name}
+            </option>
+          ))}
+        </select>
+        <select
+          value={unitId}
+          onChange={(event) => setUnitId(event.target.value)}
+          className="h-12 w-full rounded-2xl border border-input bg-background px-4 text-sm outline-none"
+          disabled={!isReady || isPending}
+          aria-label="Jednotka"
+        >
+          {sortedUnits.map((unit) => (
+            <option key={unit.id} value={unit.id}>
+              {unit.name}
+            </option>
+          ))}
+        </select>
+        <Button
+          type="submit"
+          className="h-12 rounded-2xl px-5"
+          disabled={!isReady || isPending}
+          size="lg"
+        >
+          {isPending ? "Pridavam..." : "Pridat"}
+        </Button>
       </div>
 
       {successMessage ? (
@@ -166,13 +216,6 @@ export function QuickAddForm({ categories, units }: QuickAddFormProps) {
         </p>
       ) : null}
 
-      <Button
-        className="h-12 w-full rounded-2xl"
-        disabled={!isReady || isPending}
-        size="lg"
-      >
-        {isPending ? "Pridavam..." : "Pridat polozku"}
-      </Button>
     </form>
   );
 }

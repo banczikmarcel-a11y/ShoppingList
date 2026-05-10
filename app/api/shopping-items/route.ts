@@ -2,7 +2,14 @@ import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 
 import { getSessionFromCookie } from "@/lib/auth/session";
-import { createShoppingItem } from "@/lib/repositories";
+import { sendShoppingItemNotifications } from "@/lib/notifications/shopping-list-email";
+import {
+  createShoppingItem,
+  getAppUserById,
+  getShoppingItemById,
+  listActiveShoppingItems,
+  listEmailNotificationUsers,
+} from "@/lib/repositories";
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
 
 type CreateShoppingItemBody = {
@@ -54,7 +61,7 @@ export async function POST(request: Request) {
   const normalizedQuantity = Math.round(quantity * 100) / 100;
 
   const client = getSupabaseAdminClient();
-  await createShoppingItem(client, {
+  const createdItem = await createShoppingItem(client, {
     app_user_id: session.user.userId,
     category_id: body.categoryId,
     unit_id: body.unitId,
@@ -63,7 +70,38 @@ export async function POST(request: Request) {
     is_completed: false,
   });
 
+  if (!createdItem) {
+    return NextResponse.json(
+      { error: "Polozku sa nepodarilo vytvorit." },
+      { status: 500 },
+    );
+  }
+
+  try {
+    const [author, newItem, activeItemsResult, recipientsResult] = await Promise.all([
+      getAppUserById(client, session.user.userId),
+      getShoppingItemById(client, createdItem.id),
+      listActiveShoppingItems(client),
+      listEmailNotificationUsers(client),
+    ]);
+    const activeItems = activeItemsResult ?? [];
+    const recipients = recipientsResult ?? [];
+
+    if (author && newItem && recipients.length) {
+      await sendShoppingItemNotifications({
+        recipients,
+        author,
+        newItem,
+        activeItems,
+      });
+    }
+  } catch (error) {
+    console.error("Nepodarilo sa odoslat e-mailove notifikacie.", error);
+  }
+
   revalidatePath("/");
+  revalidatePath("/history");
+  revalidatePath("/settings");
 
   return NextResponse.json({ success: true });
 }

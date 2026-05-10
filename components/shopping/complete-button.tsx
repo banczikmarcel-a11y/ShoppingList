@@ -23,13 +23,13 @@ export function CompleteButton({
 
   return (
     <Button
+      type="button"
       onClick={handleComplete}
       disabled={isPending}
-      className="h-12 min-w-28 rounded-2xl px-4"
-      size="lg"
+      className="h-9 min-w-24 rounded-2xl px-3 text-sm"
     >
       <Check className="size-4" />
-      {isPending ? "Ukladam..." : "Kupene"}
+      {isPending ? "Ukladám..." : "Kúpené"}
     </Button>
   );
 }

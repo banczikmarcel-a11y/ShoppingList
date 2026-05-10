@@ -31,11 +31,10 @@ const navItems: NavItem[] = [
     pathname: "/",
   },
   {
-    href: "/#history",
-    label: "Historia",
+    href: "/history",
+    label: "História",
     icon: History,
-    sectionId: "history",
-    pathname: "/",
+    pathname: "/history",
   },
   {
     href: "/settings",
@@ -93,8 +92,8 @@ export function MobileBottomNav() {
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive =
-            item.pathname === "/settings"
-              ? pathname === "/settings"
+            item.pathname === "/settings" || item.pathname === "/history"
+              ? pathname === item.pathname
               : pathname === "/" && activeSection === item.sectionId;
 
           return (

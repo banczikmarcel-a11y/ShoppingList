@@ -8,9 +8,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { isServerSupabaseConfigured } from "@/lib/supabase/server";
 
 export default async function LoginPage() {
   await redirectIfAuthenticated();
+  const isPublicConfigReady = isSupabaseConfigured();
+  const isServerConfigReady = isServerSupabaseConfigured();
+  const isSetupReady = isPublicConfigReady && isServerConfigReady;
 
   return (
     <main className="flex min-h-screen items-center justify-center px-4 py-10 sm:px-6">
@@ -54,7 +59,30 @@ export default async function LoginPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <LoginForm />
+            {isSetupReady ? (
+              <LoginForm />
+            ) : (
+              <div className="space-y-4 rounded-[28px] border border-amber-500/30 bg-amber-500/10 p-5 text-sm">
+                <Badge
+                  variant="outline"
+                  className="rounded-full border-amber-500/40 bg-amber-500/10 text-amber-900"
+                >
+                  Setup required
+                </Badge>
+                <div className="space-y-2 text-foreground">
+                  <p className="font-medium">
+                    Aplikacia este nema doplnene realne Supabase pristupy.
+                  </p>
+                  <p className="text-muted-foreground">
+                    Upravte <code>.env.local</code> a nastavte realne hodnoty pre
+                    <code> NEXT_PUBLIC_SUPABASE_URL</code>,
+                    <code> NEXT_PUBLIC_SUPABASE_ANON_KEY</code>,
+                    <code> SUPABASE_SERVICE_ROLE_KEY</code> a
+                    <code> AUTH_SESSION_SECRET</code>.
+                  </p>
+                </div>
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>

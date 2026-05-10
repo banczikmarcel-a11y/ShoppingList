@@ -27,6 +27,7 @@ export default function RootLayout({
   return (
     <html
       lang="sk"
+      suppressHydrationWarning
       className={`${spaceGrotesk.variable} ${ibmPlexMono.variable} h-full antialiased`}
     >
       <body className="min-h-full bg-background text-foreground">

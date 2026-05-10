@@ -104,7 +104,12 @@ export function LoginForm() {
         </p>
       ) : null}
 
-      <Button className="h-12 w-full rounded-2xl" disabled={isPending} size="lg">
+      <Button
+        type="submit"
+        className="h-12 w-full rounded-2xl"
+        disabled={isPending}
+        size="lg"
+      >
         {isPending ? "Prihlasujem..." : "Prihlasit sa"}
       </Button>
     </form>

@@ -55,6 +55,24 @@ export async function listAppUsers(client: SupabaseClient<Database>) {
   return data;
 }
 
+export async function listEmailNotificationUsers(
+  client: SupabaseClient<Database>,
+) {
+  const { data, error } = await client
+    .from("app_users")
+    .select("*")
+    .eq("is_active", true)
+    .eq("notify_by_email", true)
+    .order("email", { ascending: true });
+
+  assertNoRepositoryError(
+    error,
+    "Nepodarilo sa nacitat pouzivatelov pre e-mailove notifikacie",
+  );
+
+  return data;
+}
+
 export async function upsertAppUser(
   client: SupabaseClient<Database>,
   payload: AppUserInsert,

@@ -3,7 +3,10 @@ import { NextResponse } from "next/server";
 
 import { AUTH_COOKIE_NAME, createSessionToken } from "@/lib/auth/session.shared";
 import { getAppUserByEmail } from "@/lib/repositories/app-users-repository";
-import { getSupabaseAdminClient } from "@/lib/supabase/server";
+import {
+  getSupabaseAdminClient,
+  isServerSupabaseConfigured,
+} from "@/lib/supabase/server";
 
 type LoginRequestBody = {
   email?: string;
@@ -14,6 +17,16 @@ function isValidEmail(email: string) {
 }
 
 export async function POST(request: Request) {
+  if (!isServerSupabaseConfigured()) {
+    return NextResponse.json(
+      {
+        error:
+          "Supabase server nie je nakonfigurovany. Doplnte NEXT_PUBLIC_SUPABASE_URL a SUPABASE_SERVICE_ROLE_KEY v .env.local.",
+      },
+      { status: 503 },
+    );
+  }
+
   const body = (await request.json()) as LoginRequestBody;
   const email = body.email?.trim().toLowerCase() ?? "";
 

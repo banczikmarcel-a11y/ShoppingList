@@ -63,10 +63,10 @@ export function LogoutButton({ className }: LogoutButtonProps) {
           </DialogDescription>
         </DialogHeader>
         <DialogFooter className="rounded-b-[28px]">
-          <Button variant="outline" onClick={() => setOpen(false)}>
+          <Button type="button" variant="outline" onClick={() => setOpen(false)}>
             Zostat prihlaseny
           </Button>
-          <Button disabled={isPending} onClick={handleLogout}>
+          <Button type="button" disabled={isPending} onClick={handleLogout}>
             {isPending ? "Odhlasujem..." : "Potvrdit odhlasenie"}
           </Button>
         </DialogFooter>

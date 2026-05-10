@@ -32,6 +32,7 @@ type AppUser = {
   display_name: string | null;
   is_active: boolean;
   is_admin: boolean;
+  notify_by_email?: boolean;
 };
 
 type AdminPanelProps = {
@@ -49,6 +50,9 @@ export function AdminPanel({ categories, units, users }: AdminPanelProps) {
   const [categoryColor, setCategoryColor] = useState("stone");
   const [unitName, setUnitName] = useState("");
   const [unitSlug, setUnitSlug] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [userEmail, setUserEmail] = useState("");
   const [feedback, setFeedback] = useState("");
   const [isPending, setIsPending] = useState(false);
 
@@ -115,6 +119,26 @@ export function AdminPanel({ categories, units, users }: AdminPanelProps) {
     setUnitSlug("");
   }
 
+  async function handleCreateUser(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    await runRequest(
+      "/api/admin/users",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          firstName: firstName.trim(),
+          lastName: lastName.trim(),
+          email: userEmail.trim().toLowerCase(),
+        }),
+      },
+      "Používateľ bol vytvorený.",
+    );
+    setFirstName("");
+    setLastName("");
+    setUserEmail("");
+  }
+
   return (
     <div className="grid gap-4">
       {feedback ? (
@@ -123,13 +147,13 @@ export function AdminPanel({ categories, units, users }: AdminPanelProps) {
         </p>
       ) : null}
 
-      <div className="grid gap-4 xl:grid-cols-2">
+      <section id="categories" className="grid gap-4 scroll-mt-28">
         <Card className="border-0 bg-card/92">
           <CardHeader>
-            <CardTitle>Pridat kategoriu</CardTitle>
+            <CardTitle>Kategorie</CardTitle>
           </CardHeader>
           <CardContent>
-            <form className="space-y-3" onSubmit={handleCreateCategory}>
+            <form className="mb-4 space-y-3" onSubmit={handleCreateCategory}>
               <Input
                 placeholder="Nazov kategorie"
                 value={categoryName}
@@ -151,119 +175,92 @@ export function AdminPanel({ categories, units, users }: AdminPanelProps) {
                   </option>
                 ))}
               </select>
-              <Button disabled={isPending} className="w-full">
+              <Button type="submit" disabled={isPending} className="w-full">
                 Pridat kategoriu
               </Button>
             </form>
-          </CardContent>
-        </Card>
 
-        <Card className="border-0 bg-card/92">
-          <CardHeader>
-            <CardTitle>Pridat jednotku</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <form className="space-y-3" onSubmit={handleCreateUnit}>
-              <Input
-                placeholder="Nazov jednotky"
-                value={unitName}
-                onChange={(event) => setUnitName(event.target.value)}
-              />
-              <Input
-                placeholder="slug-jednotky"
-                value={unitSlug}
-                onChange={(event) => setUnitSlug(event.target.value)}
-              />
-              <Button disabled={isPending} className="w-full">
-                Pridat jednotku
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
-      </div>
-
-      <Card className="border-0 bg-card/92">
-        <CardHeader>
-          <CardTitle>Kategorie</CardTitle>
-        </CardHeader>
-        <CardContent className="grid gap-3">
-          {categories.map((category) => (
-            <div
-              key={category.id}
-              className="rounded-2xl border border-border/70 bg-background/80 p-4"
-            >
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div className="space-y-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Badge
-                      variant="outline"
-                      className={cn(
-                        "rounded-full border px-3 py-1",
-                        getCategoryColorClasses(category.color_token),
-                      )}
-                    >
-                      {category.name}
-                    </Badge>
-                    <Badge variant="secondary">{category.slug}</Badge>
-                    <Badge variant={category.is_active ? "secondary" : "outline"}>
-                      {category.is_active ? "Aktivna" : "Neaktivna"}
-                    </Badge>
+            <div className="grid gap-3">
+              {categories.map((category) => (
+                <div
+                  key={category.id}
+                  className="rounded-2xl border border-border/70 bg-background/80 p-4"
+                >
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="space-y-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge
+                          variant="outline"
+                          className={cn(
+                            "rounded-full border px-3 py-1",
+                            getCategoryColorClasses(category.color_token),
+                          )}
+                        >
+                          {category.name}
+                        </Badge>
+                        <Badge variant="secondary">{category.slug}</Badge>
+                        <Badge variant={category.is_active ? "secondary" : "outline"}>
+                          {category.is_active ? "Aktivna" : "Neaktivna"}
+                        </Badge>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <select
+                        defaultValue={category.color_token}
+                        className="h-10 rounded-xl border border-input bg-background px-3 text-sm"
+                        onChange={(event) =>
+                          void runRequest(
+                            "/api/admin/categories",
+                            {
+                              method: "PATCH",
+                              headers: { "Content-Type": "application/json" },
+                              body: JSON.stringify({
+                                id: category.id,
+                                colorToken: event.target.value,
+                                isActive: category.is_active,
+                              }),
+                            },
+                            "Farba kategorie bola upravena.",
+                          )
+                        }
+                      >
+                        {colorOptions.map((color) => (
+                          <option key={color} value={color}>
+                            {color}
+                          </option>
+                        ))}
+                      </select>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() =>
+                          void runRequest(
+                            "/api/admin/categories",
+                            {
+                              method: "PATCH",
+                              headers: { "Content-Type": "application/json" },
+                              body: JSON.stringify({
+                                id: category.id,
+                                colorToken: category.color_token,
+                                isActive: !category.is_active,
+                              }),
+                            },
+                            "Stav kategorie bol upraveny.",
+                          )
+                        }
+                      >
+                        {category.is_active ? "Deaktivovat" : "Aktivovat"}
+                      </Button>
+                    </div>
                   </div>
                 </div>
-                <div className="flex flex-wrap gap-2">
-                  <select
-                    defaultValue={category.color_token}
-                    className="h-10 rounded-xl border border-input bg-background px-3 text-sm"
-                    onChange={(event) =>
-                      void runRequest(
-                        "/api/admin/categories",
-                        {
-                          method: "PATCH",
-                          headers: { "Content-Type": "application/json" },
-                          body: JSON.stringify({
-                            id: category.id,
-                            colorToken: event.target.value,
-                            isActive: category.is_active,
-                          }),
-                        },
-                        "Farba kategorie bola upravena.",
-                      )
-                    }
-                  >
-                    {colorOptions.map((color) => (
-                      <option key={color} value={color}>
-                        {color}
-                      </option>
-                    ))}
-                  </select>
-                  <Button
-                    variant="outline"
-                    onClick={() =>
-                      void runRequest(
-                        "/api/admin/categories",
-                        {
-                          method: "PATCH",
-                          headers: { "Content-Type": "application/json" },
-                          body: JSON.stringify({
-                            id: category.id,
-                            colorToken: category.color_token,
-                            isActive: !category.is_active,
-                          }),
-                        },
-                        "Stav kategorie bol upraveny.",
-                      )
-                    }
-                  >
-                    {category.is_active ? "Deaktivovat" : "Aktivovat"}
-                  </Button>
-                </div>
-              </div>
+              ))}
             </div>
-          ))}
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      </section>
 
-      <div className="grid gap-4 xl:grid-cols-2">
+      <section id="units" className="grid gap-4 scroll-mt-28 xl:grid-cols-[1.2fr_0.8fr]">
         <Card className="border-0 bg-card/92">
           <CardHeader>
             <CardTitle>Jednotky</CardTitle>
@@ -279,6 +276,7 @@ export function AdminPanel({ categories, units, users }: AdminPanelProps) {
                   <p className="text-sm text-muted-foreground">{unit.slug}</p>
                 </div>
                 <Button
+                  type="button"
                   variant="outline"
                   onClick={() =>
                     void runRequest(
@@ -304,65 +302,124 @@ export function AdminPanel({ categories, units, users }: AdminPanelProps) {
 
         <Card className="border-0 bg-card/92">
           <CardHeader>
-            <CardTitle>Pouzivatelia</CardTitle>
+            <CardTitle>Pridat jednotku</CardTitle>
           </CardHeader>
-          <CardContent className="grid gap-3">
-            {users.map((user) => (
-              <div
-                key={user.id}
-                className="rounded-2xl border border-border/70 bg-background/80 p-4"
-              >
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <p className="font-medium">{user.display_name ?? user.email}</p>
-                    <p className="text-sm text-muted-foreground">{user.email}</p>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    <Button
-                      variant="outline"
-                      onClick={() =>
-                        void runRequest(
-                          `/api/admin/users/${user.id}`,
-                          {
-                            method: "PATCH",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({
-                              isActive: !user.is_active,
-                              isAdmin: user.is_admin,
-                            }),
-                          },
-                          "Stav pouzivatela bol upraveny.",
-                        )
-                      }
-                    >
-                      {user.is_active ? "Deaktivovat" : "Aktivovat"}
-                    </Button>
-                    <Button
-                      variant="outline"
-                      onClick={() =>
-                        void runRequest(
-                          `/api/admin/users/${user.id}`,
-                          {
-                            method: "PATCH",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({
-                              isActive: user.is_active,
-                              isAdmin: !user.is_admin,
-                            }),
-                          },
-                          "Admin rola bola upravena.",
-                        )
-                      }
-                    >
-                      {user.is_admin ? "Odobrat admina" : "Spravit admina"}
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            ))}
+          <CardContent>
+            <form className="space-y-3" onSubmit={handleCreateUnit}>
+              <Input
+                placeholder="Nazov jednotky"
+                value={unitName}
+                onChange={(event) => setUnitName(event.target.value)}
+              />
+              <Input
+                placeholder="slug-jednotky"
+                value={unitSlug}
+                onChange={(event) => setUnitSlug(event.target.value)}
+              />
+              <Button type="submit" disabled={isPending} className="w-full">
+                Pridat jednotku
+              </Button>
+            </form>
           </CardContent>
         </Card>
-      </div>
+      </section>
+
+      <section id="users" className="grid gap-4 scroll-mt-28 xl:grid-cols-[1.2fr_0.8fr]">
+      <Card className="border-0 bg-card/92">
+        <CardHeader>
+          <CardTitle>Používatelia</CardTitle>
+        </CardHeader>
+        <CardContent className="grid gap-3">
+          {users.map((user) => (
+            <div
+              key={user.id}
+              className="rounded-2xl border border-border/70 bg-background/80 p-4"
+            >
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p className="font-medium">{user.display_name ?? user.email}</p>
+                  <p className="text-sm text-muted-foreground">{user.email}</p>
+                  <p className="text-sm text-muted-foreground">
+                    E-mailové notifikácie: {user.notify_by_email ? "Zapnuté" : "Vypnuté"}
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() =>
+                      void runRequest(
+                        `/api/admin/users/${user.id}`,
+                        {
+                          method: "PATCH",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({
+                            isActive: !user.is_active,
+                            isAdmin: user.is_admin,
+                          }),
+                        },
+                        "Stav pouzivatela bol upraveny.",
+                      )
+                    }
+                  >
+                    {user.is_active ? "Deaktivovat" : "Aktivovat"}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() =>
+                      void runRequest(
+                        `/api/admin/users/${user.id}`,
+                        {
+                          method: "PATCH",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({
+                            isActive: user.is_active,
+                            isAdmin: !user.is_admin,
+                          }),
+                        },
+                        "Admin rola bola upravena.",
+                      )
+                    }
+                  >
+                    {user.is_admin ? "Odobrat admina" : "Spravit admina"}
+                  </Button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+
+      <Card className="border-0 bg-card/92">
+        <CardHeader>
+          <CardTitle>Pridať používateľa</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form className="space-y-3" onSubmit={handleCreateUser}>
+            <Input
+              placeholder="Meno"
+              value={firstName}
+              onChange={(event) => setFirstName(event.target.value)}
+            />
+            <Input
+              placeholder="Priezvisko"
+              value={lastName}
+              onChange={(event) => setLastName(event.target.value)}
+            />
+            <Input
+              placeholder="E-mail pre prihlasenie"
+              type="email"
+              value={userEmail}
+              onChange={(event) => setUserEmail(event.target.value)}
+            />
+            <Button type="submit" disabled={isPending} className="w-full">
+              Pridať používateľa
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
+      </section>
     </div>
   );
 }

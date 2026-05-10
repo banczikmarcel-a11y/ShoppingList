@@ -47,6 +47,7 @@ export async function POST(_request: Request, context: RouteContext) {
   }
 
   revalidatePath("/");
+  revalidatePath("/history");
 
   return NextResponse.json({
     success: true,
