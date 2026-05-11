@@ -1,4 +1,3 @@
-import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
 import { AUTH_COOKIE_NAME, createSessionToken } from "@/lib/auth/session.shared";
@@ -53,8 +52,15 @@ export async function POST(request: Request) {
     displayName: user.display_name,
   });
 
-  const cookieStore = await cookies();
-  cookieStore.set(AUTH_COOKIE_NAME, token, {
+  const response = NextResponse.json({
+    user: {
+      id: user.id,
+      email: user.email,
+      displayName: user.display_name,
+    },
+  });
+
+  response.cookies.set(AUTH_COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
@@ -62,11 +68,5 @@ export async function POST(request: Request) {
     maxAge: 60 * 60 * 24 * 14,
   });
 
-  return NextResponse.json({
-    user: {
-      id: user.id,
-      email: user.email,
-      displayName: user.display_name,
-    },
-  });
+  return response;
 }

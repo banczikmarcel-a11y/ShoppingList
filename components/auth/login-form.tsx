@@ -70,8 +70,7 @@ export function LoginForm() {
         }),
       );
 
-      router.replace("/");
-      router.refresh();
+      window.location.assign("/");
     } catch {
       setError("Prihlasovanie sa nepodarilo. Skontrolujte pripojenie.");
     } finally {
